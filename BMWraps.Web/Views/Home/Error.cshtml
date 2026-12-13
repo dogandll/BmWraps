@@ -1,0 +1,19 @@
+@model BMWraps.Web.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+<div class="no-bottom no-top" id="content">
+    <div id="top"></div>
+    <partial name="_PageHeader" />
+    <section>
+        <div class="container text-center">
+            <h2>Bir hata oluştu</h2>
+            <p>İşleminiz sırasında beklenmeyen bir sorun meydana geldi.</p>
+            @if (Model?.ShowRequestId == true)
+            {
+                <p><small>İstek No: @Model.RequestId</small></p>
+            }
+            <a class="btn-main fx-slide" asp-controller="Home" asp-action="Index"><span>Ana Sayfa</span></a>
+        </div>
+    </section>
+</div>

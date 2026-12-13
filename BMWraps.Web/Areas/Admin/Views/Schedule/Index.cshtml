@@ -1,0 +1,159 @@
+@model IEnumerable<BMWraps.Business.DTOs.AdminSlotRowDto>
+@using BMWraps.Business.DTOs
+@{
+    ViewData["Title"] = "Randevu Çizelgesi";
+    var days = ViewBag.Days as IEnumerable<DayScheduleDto> ?? Enumerable.Empty<DayScheduleDto>();
+    var selected = ViewBag.SelectedDate as string;
+    var hours = ViewBag.WorkingHours as WorkingHoursDto ?? new WorkingHoursDto();
+    var selectedDays = (hours.WorkingDaysCsv ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet();
+    var dayNames = new Dictionary<string, string>
+    {
+        ["1"] = "Pzt", ["2"] = "Sal", ["3"] = "Çar", ["4"] = "Per", ["5"] = "Cum", ["6"] = "Cmt", ["7"] = "Paz"
+    };
+}
+<h1>Randevu Çizelgesi</h1>
+<p class="opacity-75 mb-3">
+    Çalışma saati ve randevu aralığını girin. Sistem önümüzdeki <strong>@ScheduleDefaults.PublicDaysAhead gün</strong> için slotları otomatik üretir;
+    müşteri teklif ekranından gün ve saat seçer. Plansız müşteri geldiğinde ilgili slotu kapatın — o saat teklif ekranında <strong>Dolu</strong> olur.
+</p>
+
+<div class="admin-card">
+    <h3>Çalışma Saatleri</h3>
+    <form asp-action="SaveWorkingHours" method="post" class="row g-3 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-2">
+            <label class="form-label">Başlangıç</label>
+            <input type="time" name="WorkStart" value="@hours.WorkStart" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Bitiş</label>
+            <input type="time" name="WorkEnd" value="@hours.WorkEnd" class="form-control" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Randevu süresi (dk)</label>
+            <input type="number" name="SlotDurationMinutes" value="@hours.SlotDurationMinutes" min="30" max="480" step="30" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label d-block">Çalışma günleri</label>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var kv in dayNames)
+                {
+                    <label class="me-2 mb-0">
+                        <input type="checkbox" name="workingDays" value="@kv.Key" @(selectedDays.Contains(kv.Key) ? "checked" : null) />
+                        @kv.Value
+                    </label>
+                }
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn-admin">Kaydet</button>
+            @if (hours.GeneratedSampleSlots.Any())
+            {
+                <span class="opacity-75 ms-2">Otomatik slotlar: @string.Join(", ", hours.GeneratedSampleSlots)</span>
+            }
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <h3>Plansız randevu (slot kapat)</h3>
+    <p class="opacity-75 mb-2">Gün seçin, müsait saati plansız müşteri için kapatın. Slot açmaya gerek yok — sistem üretiyor.</p>
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Tarih (@ScheduleDefaults.PublicDaysAhead gün)</label>
+            <select name="date" class="form-select" onchange="this.form.submit()">
+                @foreach (var d in days)
+                {
+                    var label = $"{d.DateLabel} ({d.DayName}) — {d.AvailableCount} müsait";
+                    if (selected == d.Date)
+                    {
+                        <option value="@d.Date" selected>@label</option>
+                    }
+                    else
+                    {
+                        <option value="@d.Date">@label</option>
+                    }
+                }
+            </select>
+        </div>
+    </form>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(selected))
+{
+    <div class="admin-card">
+        <h3>@selected — saatler</h3>
+        <table class="table-darkish">
+            <thead>
+                <tr><th>Saat</th><th>Durum</th><th>Detay</th><th>İşlem</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.TimeSlot</td>
+                    <td>
+                        @if (s.Status == "Available")
+                        {
+                            <span style="color:#3ddc97">@s.StatusLabel</span>
+                        }
+                        else if (s.Status == "Booked")
+                        {
+                            <span style="color:#4da3ff">@s.StatusLabel</span>
+                        }
+                        else
+                        {
+                            <span style="color:#ff7b7b">@s.StatusLabel</span>
+                        }
+                    </td>
+                    <td>
+                        @if (s.Status == "Booked")
+                        {
+                            <span>@s.CustomerName — @s.QuoteNumber</span>
+                            @if (s.QuoteId is int qid)
+                            {
+                                <a class="btn-admin secondary" style="margin-left:.4rem;padding:.2rem .5rem;font-size:.8rem"
+                                   asp-controller="Quotes" asp-action="Details" asp-route-id="@qid">Teklif</a>
+                            }
+                        }
+                        else if (s.Status == "Blocked")
+                        {
+                            <span>@(s.Reason ?? "Kapalı")</span>
+                        }
+                        else
+                        {
+                            <span class="opacity-50">—</span>
+                        }
+                    </td>
+                    <td>
+                        @if (s.Status == "Available")
+                        {
+                            <form asp-action="Block" method="post" class="d-flex gap-1 flex-wrap align-items-center">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="date" value="@s.Date" />
+                                <input type="hidden" name="timeSlot" value="@s.TimeSlot" />
+                                <input type="text" name="walkInName" class="form-control" placeholder="Müşteri adı" style="max-width:160px" required />
+                                <input type="text" name="reason" class="form-control" placeholder="Not (opsiyonel)" style="max-width:140px" />
+                                <button type="submit" class="btn-admin" style="background:#c0392b">Plansız kapat</button>
+                            </form>
+                        }
+                        else if (s.Status == "Blocked")
+                        {
+                            <form asp-action="Unblock" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="date" value="@s.Date" />
+                                <input type="hidden" name="timeSlot" value="@s.TimeSlot" />
+                                <button type="submit" class="btn-admin">Müsait Yap</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="opacity-50">Rezerve</span>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

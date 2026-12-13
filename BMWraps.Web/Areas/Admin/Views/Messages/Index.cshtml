@@ -1,0 +1,33 @@
+@model IEnumerable<BMWraps.Entities.Concrete.ContactMessage>
+@{
+    ViewData["Title"] = "Mesajlar";
+}
+<h1>İletişim Mesajları</h1>
+<div class="admin-card">
+    <table class="table-darkish">
+        <thead>
+            <tr><th>Ad</th><th>Konu</th><th>Mesaj</th><th>Tarih</th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var m in Model)
+        {
+            <tr style="@(m.IsRead ? "" : "font-weight:600")">
+                <td>@m.FullName<br /><small>@m.Email</small></td>
+                <td>@m.Subject</td>
+                <td>@m.Message</td>
+                <td>@m.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    @if (!m.IsRead)
+                    {
+                        <form asp-action="MarkRead" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@m.Id" />
+                            <button class="btn-admin" type="submit">Okundu</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,51 @@
+@model IEnumerable<BMWraps.Entities.Concrete.AppointmentRequest>
+@{
+    ViewData["Title"] = "Randevular";
+}
+<h1>Randevu Talepleri</h1>
+<div class="admin-card">
+    <table class="table-darkish">
+        <thead>
+            <tr>
+                <th>Müşteri</th>
+                <th>İletişim</th>
+                <th>Tarih</th>
+                <th>Saat</th>
+                <th>Durum</th>
+                <th>Güncelle</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@a.CustomerName</td>
+                <td>@a.CustomerPhone<br />@a.CustomerEmail</td>
+                <td>@a.PreferredDate.ToString("dd.MM.yyyy")</td>
+                <td>@a.PreferredTimeSlot</td>
+                <td>@a.Status</td>
+                <td>
+                    <form asp-action="UpdateStatus" method="post" class="d-flex gap-1 flex-wrap">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <select name="status" class="form-select" style="max-width:140px">
+                            @foreach (AppointmentStatus s in Enum.GetValues(typeof(AppointmentStatus)))
+                            {
+                                if (a.Status == s)
+                                {
+                                    <option value="@s" selected>@s</option>
+                                }
+                                else
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                            }
+                        </select>
+                        <button class="btn-admin" type="submit">Kaydet</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

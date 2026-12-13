@@ -1,0 +1,49 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "BMWraps") - BMWraps | PPF Kaplama</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Profesyonel PPF boya koruma filmi ve cam filmi kaplama hizmetleri. Anında fiyat teklifi alın.")" />
+    <link rel="icon" href="~/theme/images/favicon-b.png" type="image/png" />
+
+    <link href="~/theme/css/bootstrap.min.css" rel="stylesheet" type="text/css" id="bootstrap" />
+    <link href="~/theme/css/plugins.css" rel="stylesheet" type="text/css" />
+    <link href="~/theme/css/swiper.css" rel="stylesheet" type="text/css" />
+    <link href="~/theme/css/style.css" rel="stylesheet" type="text/css" />
+    <link id="colors" href="~/theme/css/colors/scheme-1.css" rel="stylesheet" type="text/css" />
+    <link href="~/theme/css/custom-swiper-1.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/brand.css" rel="stylesheet" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="dark-scheme">
+    <div id="wrapper">
+        <a href="#" id="back-to-top"></a>
+        <div id="de-loader"></div>
+
+        <partial name="_Header" />
+
+        @RenderBody()
+
+        <partial name="_Footer" />
+    </div>
+
+    <partial name="_ExtraWrap" />
+
+    @await Component.InvokeAsync("WhatsAppButton")
+
+    <script src="~/theme/js/plugins.js"></script>
+    <script src="~/theme/js/designesia.js" asp-append-version="true"></script>
+    <script src="~/theme/js/swiper.js"></script>
+    <script src="~/theme/js/custom-swiper-3.js"></script>
+    <script src="~/theme/js/jquery.event.move.js"></script>
+    <script src="~/theme/js/jquery.twentytwenty.js"></script>
+    <script>
+        $(window).on("load", function () {
+            $(".twentytwenty-container[data-orientation!='vertical']").twentytwenty({ default_offset_pct: 0.5 });
+            $(".twentytwenty-container[data-orientation='vertical']").twentytwenty({ default_offset_pct: 0.5, orientation: 'vertical' });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

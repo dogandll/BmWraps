@@ -1,0 +1,73 @@
+@model BMWraps.Business.DTOs.ExtraServiceDto
+@{
+    ViewData["Title"] = "Hizmet düzenle";
+}
+<h1>Hizmet düzenle</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="admin-card">
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ImagePath" />
+        <input type="hidden" asp-for="HeroImagePath" />
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Title">Başlık</label>
+            <input class="form-control" asp-for="Title" maxlength="200" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" asp-for="Slug">Adres (slug)</label>
+            <input class="form-control" asp-for="Slug" maxlength="160" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label" asp-for="BadgeLabel">No</label>
+            <input class="form-control" asp-for="BadgeLabel" maxlength="20" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" asp-for="DisplayOrder">Sıra</label>
+            <input class="form-control" asp-for="DisplayOrder" type="number" min="1" />
+        </div>
+        <div class="col-12">
+            <label class="form-label" asp-for="Summary">Kısa açıklama</label>
+            <input class="form-control" asp-for="Summary" maxlength="600" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="DetailText">Detay metni</label>
+            <textarea class="form-control" asp-for="DetailText" rows="8" maxlength="8000" required></textarea>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="IncludedItems">Neler dahil</label>
+            <textarea class="form-control" asp-for="IncludedItems" rows="8" maxlength="2000"></textarea>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Mevcut kart</label>
+            <div><img src="@Model.ImagePath" alt="" class="admin-logo-thumb" /></div>
+            <label class="form-label mt-2" for="cardImage">Yeni kart görseli</label>
+            <input class="form-control" type="file" id="cardImage" name="cardImage" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Mevcut kapak</label>
+            <div><img src="@Model.HeroImage" alt="" class="admin-logo-thumb" /></div>
+            <label class="form-label mt-2" for="heroImage">Yeni kapak görseli</label>
+            <input class="form-control" type="file" id="heroImage" name="heroImage" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" />
+            <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="clearHero" name="clearHero" value="true" />
+                <label class="form-check-label" for="clearHero">Kapağı kaldır, kart görselini kullan</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input class="form-check-input" asp-for="IsActive" />
+                <label class="form-check-label" asp-for="IsActive">Yayında</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <button class="btn-admin" type="submit">Kaydet</button>
+            <a class="btn-admin secondary" asp-action="Index">Listeye dön</a>
+        </div>
+    </form>
+</div>

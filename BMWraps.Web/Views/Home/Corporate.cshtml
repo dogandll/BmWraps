@@ -1,0 +1,115 @@
+@model BMWraps.Business.DTOs.CorporatePageDto
+@using BMWraps.Web.Infrastructure
+@{
+    ViewData["Title"] = Model.Title;
+    var isAbout = Model.Key == "about";
+    var aboutPhotos = new[]
+    {
+        Url.Content("~/theme/images/misc/p1.webp"),
+        Url.Content("~/theme/images/misc/p3.webp"),
+        Url.Content("~/theme/images/misc/p2.webp"),
+        Url.Content("~/theme/images/misc/p4.webp")
+    };
+}
+
+@section Styles {
+    <link href="~/css/corporate.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="no-bottom no-top" id="content">
+    <div id="top"></div>
+    <partial name="_PageHeader" />
+
+    <section>
+        <div class="container corporate-copy">
+            @if (isAbout)
+            {
+                <div class="row">
+                    <div class="col-lg-8 corporate-intro">
+                        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+                        {
+                            <h2>@Model.Heading</h2>
+                        }
+                        @foreach (var paragraph in CorporateText.Paragraphs(Model.Intro))
+                        {
+                            <p>@paragraph</p>
+                        }
+                    </div>
+                </div>
+
+                @for (var index = 0; index < Model.Sections.Count; index++)
+                {
+                    var block = Model.Sections[index];
+                    var imageOnLeft = index % 2 == 1;
+                    var photo = aboutPhotos[index % aboutPhotos.Length];
+                    var showMark = index == 0 && !string.IsNullOrWhiteSpace(Model.Subtitle);
+                    <div class="row g-4 g-lg-5 align-items-center corporate-split">
+                        <div class="col-lg-6 @(imageOnLeft ? "order-lg-2" : null)">
+                            @if (!string.IsNullOrWhiteSpace(block.Heading))
+                            {
+                                <h3>@block.Heading</h3>
+                            }
+                            @foreach (var paragraph in CorporateText.Paragraphs(block.Body))
+                            {
+                                <p>@paragraph</p>
+                            }
+                        </div>
+                        <div class="col-lg-6 @(imageOnLeft ? "order-lg-1" : null)">
+                            <div class="corporate-photo @(showMark ? "has-mark" : null)">
+                                <img src="@photo" alt="@(block.Heading ?? Model.Title)" />
+                                @if (showMark)
+                                {
+                                    <p class="corporate-photo-mark">@Model.Subtitle</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-lg-10">
+                        @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+                        {
+                            <div class="subtitle">@Model.Subtitle</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Heading))
+                        {
+                            <h2>@Model.Heading</h2>
+                        }
+                        @foreach (var paragraph in CorporateText.Paragraphs(Model.Intro))
+                        {
+                            <p>@paragraph</p>
+                        }
+                    </div>
+                </div>
+
+                @foreach (var block in Model.Sections)
+                {
+                    <div class="corporate-section">
+                        @if (!string.IsNullOrWhiteSpace(block.Heading))
+                        {
+                            <h3>@block.Heading</h3>
+                        }
+                        @foreach (var paragraph in CorporateText.Paragraphs(block.Body))
+                        {
+                            <p>@paragraph</p>
+                        }
+                    </div>
+                }
+
+                @if (Model.Shop is not null)
+                {
+                    <div class="corporate-contact">
+                        <h3>İletişim</h3>
+                        <p class="mb-1">@Model.Shop.ShopName</p>
+                        <p class="mb-1">@Model.Shop.Address</p>
+                        <p class="mb-1"><a href="tel:@Model.Shop.Phone">@Model.Shop.Phone</a></p>
+                        <p class="mb-0"><a href="mailto:@Model.Shop.Email">@Model.Shop.Email</a></p>
+                    </div>
+                }
+            }
+        </div>
+    </section>
+</div>

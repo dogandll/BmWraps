@@ -1,0 +1,102 @@
+@model BMWraps.Business.DTOs.CorporatePageDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+<h1>@Model.Title</h1>
+<p class="opacity-75 mb-3">
+    Boş satır yeni bir paragraf açar. İletişim bilgisi için
+    <code>{{shopName}}</code>, <code>{{phone}}</code>, <code>{{email}}</code>, <code>{{address}}</code>, <code>{{hours}}</code> kullanın.
+</p>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="admin-card">
+    <form asp-action="Edit" method="post" id="corporate-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="Key" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" asp-for="Title">Sayfa başlığı</label>
+                <input asp-for="Title" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" asp-for="Subtitle">Üst etiket</label>
+                <input asp-for="Subtitle" class="form-control" placeholder="Örn. BMWraps" />
+            </div>
+            <div class="col-12">
+                <label class="form-label" asp-for="Heading">Ana başlık</label>
+                <input asp-for="Heading" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label class="form-label" asp-for="Intro">Giriş metni</label>
+                <textarea asp-for="Intro" class="form-control" rows="5"></textarea>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+            <h3 class="mb-0">Bölümler</h3>
+            <button type="button" class="btn-admin secondary" id="add-section">Bölüm ekle</button>
+        </div>
+
+        <div id="sections">
+            @for (var i = 0; i < Model.Sections.Count; i++)
+            {
+                <div class="admin-card section-row">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong>Bölüm</strong>
+                        <button type="button" class="btn-admin secondary remove-section">Kaldır</button>
+                    </div>
+                    <label class="form-label">Bölüm başlığı</label>
+                    <input class="form-control mb-2" data-field="heading" name="Sections[@i].Heading" value="@Model.Sections[i].Heading" />
+                    <label class="form-label">Metin</label>
+                    <textarea class="form-control" data-field="body" name="Sections[@i].Body" rows="6">@Model.Sections[i].Body</textarea>
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn-admin">Kaydet</button>
+        <a class="btn-admin secondary" asp-action="Index">Listeye dön</a>
+    </form>
+</div>
+
+<template id="section-template">
+    <div class="admin-card section-row">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>Bölüm</strong>
+            <button type="button" class="btn-admin secondary remove-section">Kaldır</button>
+        </div>
+        <label class="form-label">Bölüm başlığı</label>
+        <input class="form-control mb-2" data-field="heading" />
+        <label class="form-label">Metin</label>
+        <textarea class="form-control" data-field="body" rows="6"></textarea>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        const sections = document.getElementById('sections');
+        const template = document.getElementById('section-template');
+
+        document.getElementById('add-section').addEventListener('click', () => {
+            sections.appendChild(template.content.cloneNode(true));
+        });
+
+        sections.addEventListener('click', (event) => {
+            const button = event.target.closest('.remove-section');
+            if (!button) return;
+            button.closest('.section-row').remove();
+        });
+
+        document.getElementById('corporate-form').addEventListener('submit', () => {
+            sections.querySelectorAll('.section-row').forEach((row, index) => {
+                row.querySelector('[data-field="heading"]').name = `Sections[${index}].Heading`;
+                row.querySelector('[data-field="body"]').name = `Sections[${index}].Body`;
+            });
+        });
+    </script>
+}

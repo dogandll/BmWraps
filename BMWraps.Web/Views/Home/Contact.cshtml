@@ -1,0 +1,124 @@
+@model BMWraps.Business.DTOs.ContactCreateDto
+@{
+    ViewData["Title"] = "İletişim";
+    var shop = ViewBag.Shop as ShopContactDto ?? new ShopContactDto();
+    var directions = shop.DirectionsUrl;
+    var pin = System.Text.RegularExpressions.Regex.Match(shop.GoogleMapsEmbedUrl ?? string.Empty, @"!2d(-?\d+(?:\.\d+)?)!3d(-?\d+(?:\.\d+)?)");
+    if (pin.Success)
+        directions = $"https://www.google.com/maps/dir/?api=1&destination={pin.Groups[2].Value},{pin.Groups[1].Value}";
+}
+
+@section Styles {
+    <link href="~/css/contact-page.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="no-bottom no-top" id="content">
+    <div id="top"></div>
+    <partial name="_PageHeader" />
+
+    <section class="contact-page">
+        <div class="container">
+            <div class="contact-intro">
+                <div class="subtitle">BMWraps</div>
+                <h2>Bize Ulaşın</h2>
+                <p>Randevu, teklif veya teknik sorularınız için formu doldurun ya da doğrudan arayın. Dükkan konumumuz haritada işaretli.</p>
+            </div>
+
+            @if (TempData["Success"] is string ok)
+            {
+                <div class="alert alert-success contact-alert">@ok</div>
+            }
+
+            <div class="contact-info-grid">
+                <div class="contact-info-card">
+                    <div class="contact-info-icon"><i class="icofont-phone"></i></div>
+                    <span class="label">Telefon</span>
+                    <a class="value" href="tel:@shop.Phone.Replace(" ", "")">@shop.Phone</a>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-info-icon"><i class="icofont-envelope"></i></div>
+                    <span class="label">E-posta</span>
+                    <a class="value" href="mailto:@shop.Email">@shop.Email</a>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-info-icon"><i class="icofont-location-pin"></i></div>
+                    <span class="label">Adres</span>
+                    <span class="value">@shop.Address</span>
+                </div>
+                <div class="contact-info-card">
+                    <div class="contact-info-icon"><i class="icofont-clock-time"></i></div>
+                    <span class="label">Çalışma saatleri</span>
+                    <span class="value">@(string.IsNullOrWhiteSpace(shop.WorkingHoursText) ? "—" : shop.WorkingHoursText)</span>
+                </div>
+            </div>
+
+            <div class="row g-4 align-items-stretch">
+                <div class="col-lg-6">
+                    <div class="contact-map-panel">
+                        <div class="contact-map-header">
+                            <div>
+                                <h3>@shop.ShopName</h3>
+                                <p class="hint mb-0">Konum Google Haritalar üzerinden gösterilir</p>
+                            </div>
+                            <a class="btn-main fx-slide" href="@directions" target="_blank" rel="noopener">
+                                <span>Yol Tarifi Al</span>
+                            </a>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(shop.GoogleMapsEmbedUrl))
+                        {
+                            <iframe class="shop-map-frame"
+                                    src="@shop.GoogleMapsEmbedUrl"
+                                    width="100%"
+                                    height="450"
+                                    style="border:0;"
+                                    allowfullscreen
+                                    loading="lazy"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    title="@shop.ShopName haritası"></iframe>
+                        }
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="contact-form-panel">
+                        <h3>Mesaj Gönderin</h3>
+                        <p class="form-lead">En kısa sürede size dönüş yapacağız.</p>
+                        <form asp-action="Contact" method="post" class="contact-form">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label asp-for="FullName" class="form-label">Ad Soyad</label>
+                                    <input asp-for="FullName" class="form-control" placeholder="Adınız Soyadınız" />
+                                    <span asp-validation-for="FullName" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label">E-posta</label>
+                                    <input asp-for="Email" class="form-control" placeholder="ornek@mail.com" />
+                                    <span asp-validation-for="Email" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Phone" class="form-label">Telefon</label>
+                                    <input asp-for="Phone" class="form-control" placeholder="+90 …" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Subject" class="form-label">Konu</label>
+                                    <input asp-for="Subject" class="form-control" placeholder="Konu başlığı" />
+                                    <span asp-validation-for="Subject" class="text-danger"></span>
+                                </div>
+                                <div class="col-12">
+                                    <label asp-for="Message" class="form-label">Mesaj</label>
+                                    <textarea asp-for="Message" class="form-control" rows="5" placeholder="Mesajınız…"></textarea>
+                                    <span asp-validation-for="Message" class="text-danger"></span>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn-main fx-slide"><span>Gönder</span></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+

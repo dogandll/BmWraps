@@ -1,0 +1,165 @@
+@model BMWraps.Business.DTOs.QuoteWizardCatalogDto
+@{
+    ViewData["Title"] = "Fiyat Teklifi";
+}
+
+@section Styles {
+    <link href="~/css/quote-wizard.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<div class="no-bottom no-top" id="content">
+    <div id="top"></div>
+    <partial name="_PageHeader" />
+
+    <section class="quote-wizard">
+        <div class="container">
+            <div class="text-center mb-4">
+                <div class="subtitle">Online Teklif</div>
+                <h2>Aracınızı Koru, Değerini Koruyun</h2>
+                <p>Sadece araç tipini ve kaplama alanlarını seçin — marka/model gerekmez.</p>
+            </div>
+
+            <div class="quote-steps" id="quoteSteps">
+                <div class="quote-step active" data-step="1">1. Araç</div>
+                <div class="quote-step" data-step="2">2. PPF Paketi</div>
+                <div class="quote-step" data-step="3">3. Kaplama Alanları</div>
+                <div class="quote-step" data-step="4">4. Cam Filmi</div>
+                <div class="quote-step" data-step="5">5. Özet</div>
+            </div>
+
+            <div class="quote-layout">
+                <div>
+                    <div class="quote-panel active" data-panel="1">
+                        <h3 class="mb-3">Araç Tipi Seçimi</h3>
+                        <div class="vehicle-grid" id="vehicleGrid">
+                            @foreach (var v in Model.VehicleTypes)
+                            {
+                                <div class="select-card" data-id="@v.Id" data-name="@v.Name" data-type="vehicle">
+                                    <span class="check">✓</span>
+                                    <strong>@v.Name</strong>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="quote-panel" data-panel="2">
+                        <h3 class="mb-3">PPF Paketi / Markası</h3>
+                        <div class="package-grid" id="packageGrid">
+                            @foreach (var p in Model.Packages)
+                            {
+                                <div class="select-card" data-id="@p.Id" data-name="@p.Name" data-price="@p.BasePrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-type="package">
+                                    <span class="check">✓</span>
+                                    <strong>@p.Name</strong>
+                                    @if (!string.IsNullOrEmpty(p.WarrantyText))
+                                    {
+                                        <div class="small opacity-75">@p.WarrantyText</div>
+                                    }
+                                    <span class="price-tag">@p.BasePrice.ToString("N0") TL</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="quote-panel" data-panel="3">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h3 class="mb-0">Kaplama Alanları</h3>
+                            <button type="button" class="btn-main fx-slide btn-line" id="btnSelectAllAreas"><span>Tümünü Seç</span></button>
+                        </div>
+                        <div class="area-grid" id="areaGrid">
+                            <p class="opacity-75">Önce araç tipi seçin; alan fiyatları yüklenecek.</p>
+                        </div>
+                    </div>
+
+                    <div class="quote-panel" data-panel="4">
+                        <h3 class="mb-3">Cam Filmi (Opsiyonel)</h3>
+                        <div class="film-grid" id="filmGrid">
+                            @foreach (var f in Model.WindowFilms)
+                            {
+                                <div class="select-card" data-id="@f.Id" data-name="@f.Name" data-price="@f.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-type="film">
+                                    <span class="check">✓</span>
+                                    <strong>@f.Name</strong>
+                                    <span class="price-tag">@(f.Price == 0 ? "Ücretsiz / Yok" : f.Price.ToString("N0") + " TL")</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="quote-panel" data-panel="5">
+                        <div class="contact-block">
+                            <h3 class="mb-2">Randevu Tarihi &amp; Saati</h3>
+                            <p class="contact-hint mb-3">Takvimden günü seçin; ardından o güne ait müsait saati işaretleyin. Dolu slotlar seçilemez.</p>
+                            <div id="scheduleLoader" class="opacity-75 mb-3">Çizelge yükleniyor...</div>
+                            <div id="schedulePicker" class="schedule-picker d-none">
+                                <div class="schedule-row">
+                                    <div class="schedule-calendar" id="scheduleCalendar" aria-label="Randevu takvimi"></div>
+                                    <div class="schedule-times">
+                                        <div id="scheduleDayHint" class="schedule-day-hint d-none"></div>
+                                        <label class="form-label">Saat seçin</label>
+                                        <div id="scheduleSlots" class="schedule-slots"></div>
+                                    </div>
+                                </div>
+                                <div id="selectedSlotLabel" class="selected-slot-label mt-3 d-none"></div>
+                            </div>
+                        </div>
+
+                        <div class="contact-block mt-4">
+                            <h3 class="mb-3">İletişim Bilgileri</h3>
+                            <div class="row g-3 quote-form">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="customerName">Ad Soyad *</label>
+                                    <input type="text" class="form-control quote-input" id="customerName" maxlength="150" placeholder="Adınız ve soyadınız" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="customerPhone">Telefon *</label>
+                                    <input type="text" class="form-control quote-input" id="customerPhone" maxlength="30" placeholder="05xx xxx xx xx" />
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label" for="customerEmail">E-posta *</label>
+                                    <input type="email" class="form-control quote-input" id="customerEmail" maxlength="200" placeholder="ornek@mail.com" />
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label" for="customerNotes">Notunuz</label>
+                                    <textarea class="form-control quote-input" id="customerNotes" rows="3" maxlength="2000" placeholder="Varsa eklemek istediğiniz not"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="createError" class="alert alert-danger mt-3 d-none"></div>
+                    </div>
+
+                    <div class="wizard-nav">
+                        <button type="button" class="btn-main fx-slide btn-line" id="btnPrev"><span>Geri</span></button>
+                        <button type="button" class="btn-main fx-slide" id="btnNext"><span>Sonraki Adım</span></button>
+                        <button type="button" class="btn-main fx-slide d-none" id="btnCreate"><span>Teklif Oluştur</span></button>
+                    </div>
+                </div>
+
+                <aside class="summary-card" id="summaryCard">
+                    <h4>Teklif Özeti</h4>
+                    <div class="summary-line"><span>Araç</span><strong id="sumVehicle">-</strong></div>
+                    <div class="summary-line"><span>PPF Paketi</span><strong id="sumPackage">-</strong></div>
+                    <div id="sumAreas"></div>
+                    <div class="summary-line"><span>Cam Filmi</span><strong id="sumFilm">-</strong></div>
+                    <div class="summary-line"><span>Randevu</span><strong id="sumAppointment">-</strong></div>
+                    <hr class="border-secondary" />
+                    <div class="summary-line"><span>Ara Toplam</span><strong id="sumSub">0 TL</strong></div>
+                    <div class="summary-total" id="sumTotal">0 TL <small class="fs-6">(KDV Dahil)</small></div>
+                    <p class="small opacity-75 mb-0">Fiyatlar sunucu tarafında hesaplanır. Oluşturulan teklifteki tutarlar korunur.</p>
+                </aside>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    @Html.AntiForgeryToken()
+    <script>
+        window.bmQuoteUrls = {
+            areas: '@Url.Action("Areas", "Quote")',
+            schedule: '@Url.Action("Schedule", "Quote")',
+            calculate: '@Url.Action("Calculate", "Quote")',
+            create: '@Url.Action("Create", "Quote")',
+            success: '@Url.Action("Success", "Quote")'
+        };
+    </script>
+    <script src="~/js/quote-wizard.js" asp-append-version="true"></script>
+}

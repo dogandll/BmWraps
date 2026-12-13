@@ -1,0 +1,91 @@
+@model BMWraps.Business.DTOs.ShopContactDto
+@{
+    ViewData["Title"] = "Dükkan Konumu";
+}
+<h1>Dükkan Konumu / İletişim</h1>
+<p class="opacity-75 mb-3">
+    İletişim sayfasındaki harita, Google Haritalar’dan kopyalanan yerleştirme koduyla gelir.
+    Kodun tamamını veya yalnızca bağlantısını yapıştırabilirsiniz.
+</p>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="admin-card">
+    <h3>İletişim bilgileri</h3>
+    <form asp-action="Save" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="col-md-6">
+            <label class="form-label" asp-for="ShopName">Dükkan adı</label>
+            <input asp-for="ShopName" class="form-control" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Phone">Telefon</label>
+            <input asp-for="Phone" class="form-control" placeholder="+90 555 123 45 67" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Email">E-posta</label>
+            <input asp-for="Email" class="form-control" type="email" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="WorkingHoursText">Çalışma saatleri</label>
+            <input asp-for="WorkingHoursText" class="form-control" placeholder="Pzt–Cmt 09:00–19:00" />
+        </div>
+        <div class="col-12">
+            <label class="form-label" asp-for="Address">Adres</label>
+            <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label" asp-for="GoogleMapsEmbedUrl">Google Haritalar yerleştirme</label>
+            <textarea asp-for="GoogleMapsEmbedUrl" class="form-control" rows="4" placeholder="https://www.google.com/maps/embed?..."></textarea>
+            <p class="opacity-75 small mb-0">
+                Yalnızca https://www.google.com/maps/embed veya https://google.com/maps/embed adresi kaydedilir.
+                Başka bir site veya kod kaydedilmez.
+            </p>
+            <p class="opacity-75 small mb-0">
+                Canlı Google yorumları için Places API anahtarı ve Place ID gerekir. Anahtar olmadan yorumlar çekilmez.
+            </p>
+        </div>
+
+        <div class="col-12"><hr class="border-secondary opacity-25" /></div>
+        <div class="col-12">
+            <h3 class="mb-0">Harita konumu</h3>
+            <p class="opacity-75 small mb-0">Yol tarifi bağlantısı bu koordinatları kullanır. İletişim sayfasındaki harita yukarıdaki yerleştirme kodudur.</p>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="Latitude">Enlem (Latitude)</label>
+            <input asp-for="Latitude" class="form-control" step="any" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="Longitude">Boylam (Longitude)</label>
+            <input asp-for="Longitude" class="form-control" step="any" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" asp-for="MapZoom">Harita yakınlığı (3–20)</label>
+            <input asp-for="MapZoom" class="form-control" type="number" min="3" max="20" />
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn-admin">Kaydet</button>
+            <a class="btn-admin secondary" href="@Model.DirectionsUrl" target="_blank" rel="noopener">Google Maps’te aç</a>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <h3>Nasıl bulunur?</h3>
+    <ol class="opacity-75 mb-0">
+        <li>Google Maps’te dükkan konumuna sağ tıklayın.</li>
+        <li>İlk satırdaki koordinatları kopyalayın (ör. 41.0082, 28.9784).</li>
+        <li>İlk sayı enlem, ikinci sayı boylamdır.</li>
+    </ol>
+</div>

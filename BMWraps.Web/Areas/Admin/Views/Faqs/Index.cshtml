@@ -1,0 +1,90 @@
+@model IReadOnlyList<BMWraps.Business.DTOs.FaqItemDto>
+@{
+    ViewData["Title"] = "SSS";
+}
+<h1>SSS</h1>
+<p class="opacity-75 mb-3">
+    Sıkça sorulan sorular SSS sayfasında bu sırayla görünür. Ekleyin, düzenleyin veya silin.
+</p>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="admin-card">
+    <h3>Soru ekle</h3>
+    <form asp-action="Add" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <div class="col-md-8">
+            <label class="form-label" for="question">Soru</label>
+            <input class="form-control" type="text" id="question" name="question" maxlength="500" required />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="displayOrder">Sıra</label>
+            <input class="form-control" type="number" id="displayOrder" name="displayOrder" min="1" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="isActive" name="isActive" value="true" checked />
+                <label class="form-check-label" for="isActive">Yayında</label>
+            </div>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="answer">Cevap</label>
+            <textarea class="form-control" id="answer" name="answer" rows="4" maxlength="4000" required></textarea>
+        </div>
+        <div class="col-12">
+            <button class="btn-admin" type="submit">Ekle</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <table class="table-darkish">
+        <thead>
+            <tr>
+                <th>Sıra</th>
+                <th>Soru</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="4">Henüz soru yok.</td>
+            </tr>
+        }
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.DisplayOrder</td>
+                <td>@item.Question</td>
+                <td>@(item.IsActive ? "Yayında" : "Gizli")</td>
+                <td>
+                    <form asp-action="Move" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="direction" value="-1" />
+                        <button class="btn-admin secondary" type="submit">Yukarı</button>
+                    </form>
+                    <form asp-action="Move" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="direction" value="1" />
+                        <button class="btn-admin secondary" type="submit">Aşağı</button>
+                    </form>
+                    <a class="btn-admin" asp-action="Edit" asp-route-id="@item.Id">Düzenle</a>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bu soru silinsin mi?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="btn-admin secondary" type="submit">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

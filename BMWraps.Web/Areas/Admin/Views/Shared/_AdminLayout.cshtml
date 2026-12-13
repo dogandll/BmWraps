@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BMWraps Admin</title>
+    <link rel="icon" href="~/theme/images/favicon-b.png" type="image/png" />
+    <link href="~/theme/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/admin.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/css/brand.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-shell">
+        <aside class="admin-sidebar">
+            <div class="admin-brand">
+                <img class="brand-mark" src="~/theme/images/logo-bmwraps.jpg" alt="B-WRAPS" />
+                <div class="brand-caption">Yönetim</div>
+            </div>
+            <nav>
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                <a asp-area="Admin" asp-controller="Quotes" asp-action="Index">Teklifler</a>
+                <a asp-area="Admin" asp-controller="Prices" asp-action="Index">Fiyatlar</a>
+                <a asp-area="Admin" asp-controller="Schedule" asp-action="Index">Randevu Çizelgesi</a>
+                <a asp-area="Admin" asp-controller="Messages" asp-action="Index">Mesajlar</a>
+                <a asp-area="Admin" asp-controller="EmailSettings" asp-action="Index">E-posta Ayarları</a>
+                <a asp-area="Admin" asp-controller="ShopContact" asp-action="Index">Dükkan Konumu</a>
+                <a asp-area="Admin" asp-controller="WhatsApp" asp-action="Index">WhatsApp</a>
+                <a asp-area="Admin" asp-controller="Corporate" asp-action="Index">Kurumsal Sayfalar</a>
+                <a asp-area="Admin" asp-controller="BrandLogos" asp-action="Index">Araç Logoları</a>
+                <a asp-area="Admin" asp-controller="Gallery" asp-action="Index">Galeri</a>
+                <a asp-area="Admin" asp-controller="Services" asp-action="Index">Ekstra Hizmetler</a>
+                <a asp-area="Admin" asp-controller="Faqs" asp-action="Index">SSS</a>
+                <a asp-area="Admin" asp-controller="Notifications" asp-action="Index">Bildirimler</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index">Siteye Dön</a>
+            </nav>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                @Html.AntiForgeryToken()
+                <button type="submit">Çıkış</button>
+            </form>
+        </aside>
+        <main class="admin-main">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success">@success</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

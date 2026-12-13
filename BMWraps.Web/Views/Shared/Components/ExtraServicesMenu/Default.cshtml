@@ -1,0 +1,27 @@
+@model IReadOnlyList<BMWraps.Business.DTOs.ExtraServiceDto>
+@if (Model.Count > 0)
+{
+    if ((ViewData["Variant"] as string) == "side")
+    {
+        <div class="spacer-30-line"></div>
+        <h5>Ekstra Hizmetlerimiz</h5>
+        <ul class="ul-check">
+            @foreach (var item in Model)
+            {
+                <li><a asp-area="" asp-controller="Hizmet" asp-action="Detail" asp-route-slug="@item.Slug">@item.Title</a></li>
+            }
+        </ul>
+    }
+    else
+    {
+        <li>
+            <a class="menu-item" href="#">Ekstra Hizmetlerimiz</a>
+            <ul class="extra-services-menu">
+                @foreach (var item in Model)
+                {
+                    <li><a class="menu-item" asp-area="" asp-controller="Hizmet" asp-action="Detail" asp-route-slug="@item.Slug">@item.Title</a></li>
+                }
+            </ul>
+        </li>
+    }
+}

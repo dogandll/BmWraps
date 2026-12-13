@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Teklif Alındı";
+    var quoteNumber = ViewBag.QuoteNumber as string;
+    var total = ViewBag.Total as decimal?;
+}
+
+<div class="no-bottom no-top" id="content">
+    <div id="top"></div>
+    <partial name="_PageHeader" />
+    <section>
+        <div class="container text-center">
+            <div class="subtitle">Başarılı</div>
+            <h2>Teklifiniz oluşturuldu</h2>
+            <p class="lead">Teklif No: <strong>@quoteNumber</strong></p>
+            @if (total.HasValue)
+            {
+                <p class="fs-3 text-primary">@total.Value.ToString("N0") TL (KDV Dahil)</p>
+            }
+            <p>Seçtiğiniz randevu saati rezerve edildi. Ekibimiz en kısa sürede sizinle iletişime geçecektir.</p>
+            <a class="btn-main fx-slide" asp-controller="Home" asp-action="Index"><span>Ana Sayfa</span></a>
+        </div>
+    </section>
+</div>

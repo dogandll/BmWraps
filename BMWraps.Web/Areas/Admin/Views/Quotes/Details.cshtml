@@ -1,0 +1,75 @@
+@model BMWraps.Business.DTOs.QuoteDetailDto
+@{
+    ViewData["Title"] = Model.QuoteNumber;
+}
+<h1>@Model.QuoteNumber</h1>
+
+<div class="admin-card">
+    <p><strong>Müşteri:</strong> @Model.CustomerName | @Model.CustomerEmail | @Model.CustomerPhone</p>
+    <p><strong>Araç:</strong> @Model.VehicleTypeName</p>
+    <p><strong>Paket:</strong> @Model.PpfPackageName</p>
+    <p><strong>Cam Filmi:</strong> @(Model.WindowFilmName ?? "-")</p>
+    <p><strong>Randevu:</strong> @(Model.PreferredDate?.ToString("dd.MM.yyyy") ?? "-") @(Model.PreferredTimeSlot)</p>
+    <p><strong>Müşteri Notu:</strong> @(Model.CustomerNotes ?? "-")</p>
+    <p><strong>Durum:</strong> @Model.Status</p>
+    <p><strong>Toplam:</strong> <span style="color:#4da3ff;font-size:1.3rem">@Model.Total.ToString("N0") TL</span></p>
+</div>
+
+<div class="admin-card">
+    <h3>Teklif Kalem Fiyatlarını Düzenle</h3>
+    <p class="opacity-75">Bu teklife özel tutarları değiştirir (snapshot). Katalog fiyatları etkilenmez.</p>
+    <form asp-action="UpdatePrices" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <table class="table-darkish">
+            <thead>
+                <tr><th>Kalem</th><th>Tip</th><th>Fiyat (TL)</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td>@i.Name</td>
+                    <td>@i.ItemType</td>
+                    <td>
+                        <input type="number" step="1" min="0"
+                               name="itemPrices[@i.Id]"
+                               value="@((int)i.UnitPrice)"
+                               class="form-control"
+                               style="max-width:160px" />
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <button type="submit" class="btn-admin mt-3">Fiyatları Kaydet</button>
+    </form>
+</div>
+
+<div class="admin-card">
+    <h3>Durum Güncelle</h3>
+    <form asp-action="UpdateStatus" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="mb-2">
+            <select name="status" class="form-select" style="max-width:280px">
+                @foreach (QuoteStatus s in Enum.GetValues(typeof(QuoteStatus)))
+                {
+                    if (Model.Status == s.ToString())
+                    {
+                        <option value="@s" selected>@s</option>
+                    }
+                    else
+                    {
+                        <option value="@s">@s</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="mb-2">
+            <textarea name="adminNotes" class="form-control" rows="3" placeholder="Admin notu">@Model.AdminNotes</textarea>
+        </div>
+        <button type="submit" class="btn-admin">Durumu Kaydet</button>
+        <a class="btn-admin secondary" asp-action="Index">Listeye Dön</a>
+    </form>
+</div>

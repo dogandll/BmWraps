@@ -1,0 +1,64 @@
+@model BMWraps.Web.Models.ServiceDetailPage
+@{
+    var service = Model.Service;
+    var included = service.IncludedItems
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<section class="service-hero" style="background-image: url('@service.HeroImage')">
+    <div class="container">
+        <div class="subtitle">Ekstra Hizmetlerimiz</div>
+        <h1>@service.Title</h1>
+        <p class="service-summary">@service.Summary</p>
+    </div>
+</section>
+
+<section>
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="service-copy">@service.DetailText</div>
+            </div>
+            <div class="col-lg-5">
+                <div class="bg-dark-2 rounded-1 p-4">
+                    <h3 class="mb-3">Neler dahil</h3>
+                    @if (included.Length == 0)
+                    {
+                        <p class="mb-0">Kapsam için teklif adımında birlikte netleştiririz.</p>
+                    }
+                    else
+                    {
+                        <ul class="service-included">
+                            @foreach (var line in included)
+                            {
+                                <li>@line</li>
+                            }
+                        </ul>
+                    }
+                    <a class="btn-main fx-slide mt-3" asp-controller="Quote" asp-action="Index"><span>Teklif Al</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Others.Count > 0)
+{
+    <section class="pt-0">
+        <div class="container">
+            <div class="subtitle">Diğer hizmetler</div>
+            <h2 class="mb-4">Ekstra Hizmetlerimiz</h2>
+            <div class="row g-3">
+                @foreach (var other in Model.Others)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <a class="service-related" asp-controller="Hizmet" asp-action="Detail" asp-route-slug="@other.Slug">
+                            <img src="@other.ImagePath" alt="@other.Title" />
+                            <span>@other.Title</span>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}

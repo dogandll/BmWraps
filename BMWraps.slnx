@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BMWraps.Business/BMWraps.Business.csproj" />
+  <Project Path="BMWraps.DataAccess/BMWraps.DataAccess.csproj" />
+  <Project Path="BMWraps.Entities/BMWraps.Entities.csproj" />
+  <Project Path="BMWraps.Web/BMWraps.Web.csproj" />
+</Solution>

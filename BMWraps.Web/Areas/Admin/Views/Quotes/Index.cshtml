@@ -1,0 +1,40 @@
+@model IEnumerable<BMWraps.Business.DTOs.QuoteListItemDto>
+@{
+    ViewData["Title"] = "Teklifler";
+}
+<h1>Teklifler</h1>
+<div class="admin-card">
+    <table class="table-darkish">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Müşteri</th>
+                <th>Telefon</th>
+                <th>Araç</th>
+                <th>Paket</th>
+                <th>Tutar</th>
+                <th>Randevu</th>
+                <th>Durum</th>
+                <th>Tarih</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var q in Model)
+        {
+            <tr>
+                <td>@q.QuoteNumber</td>
+                <td>@q.CustomerName</td>
+                <td>@q.CustomerPhone</td>
+                <td>@q.VehicleTypeName</td>
+                <td>@q.PpfPackageName</td>
+                <td>@q.Total.ToString("N0") TL</td>
+                <td>@(q.PreferredDate?.ToString("dd.MM.yyyy") ?? "-") @(q.PreferredTimeSlot)</td>
+                <td>@q.Status</td>
+                <td>@q.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                <td><a class="btn-admin" asp-action="Details" asp-route-id="@q.Id">Detay</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,42 @@
+@model IReadOnlyList<BMWraps.Business.DTOs.CorporatePageListItemDto>
+@{
+    ViewData["Title"] = "Kurumsal Sayfalar";
+}
+<h1>Kurumsal sayfalar</h1>
+<p class="opacity-75 mb-3">
+    Hakkımızda, gizlilik politikası ve kişisel verilerin korunması metinlerini buradan düzenleyin.
+    Metinlerde <code>{{shopName}}</code>, <code>{{phone}}</code>, <code>{{email}}</code>, <code>{{address}}</code> ve <code>{{hours}}</code>
+    yazarsanız dükkan kaydındaki güncel bilgilerle değiştirilir.
+</p>
+
+<div class="admin-card">
+    <table class="table-darkish">
+        <thead>
+            <tr>
+                <th>Sayfa</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Title</td>
+                <td>
+                    <a class="btn-admin" asp-action="Edit" asp-route-key="@item.Key">Düzenle</a>
+                    <a class="btn-admin secondary" href="@PublicUrl(item.Key)" target="_blank" rel="noopener">Sitede gör</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@functions {
+    private static string PublicUrl(string key) => key switch
+    {
+        "privacy" => "/Home/Privacy",
+        "kvkk" => "/Home/Kvkk",
+        _ => "/Home/About"
+    };
+}

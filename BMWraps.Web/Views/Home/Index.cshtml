@@ -1,0 +1,272 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    Layout = "_Layout";
+    var brandLogos = ViewBag.BrandLogos as IReadOnlyList<BMWraps.Business.DTOs.BrandLogoDto>
+        ?? new List<BMWraps.Business.DTOs.BrandLogoDto>();
+    var gallery = ViewBag.Gallery as IReadOnlyList<BMWraps.Business.DTOs.GalleryItemDto>
+        ?? new List<BMWraps.Business.DTOs.GalleryItemDto>();
+    var extraServices = ViewBag.ExtraServices as IReadOnlyList<BMWraps.Business.DTOs.ExtraServiceDto>
+        ?? new List<BMWraps.Business.DTOs.ExtraServiceDto>();
+}
+        <div class="no-bottom no-top" id="content">
+
+            <div id="top"></div>
+
+            <section class="jarallax text-light no-top no-bottom relative overflow-hidden home-slider" data-video-src="mp4:@Url.Content("~/theme/video/2.mp4")">
+                <div class="home-slider-frame">
+                    <div class="gradient-edge-bottom h-30"></div>
+                    <div class="sw-overlay op-6"></div>
+                </div>
+            </section>
+
+            @if (brandLogos.Count > 0)
+            {
+                <section class="brand-logos" aria-label="Araç markaları">
+                    <div class="owl-6 no-alpha owl-carousel owl-theme">
+                        @foreach (var logo in brandLogos)
+                        {
+                            <img class="brand-logo" src="@logo.ImagePath" alt="@(logo.AltText ?? "Araç markası")" />
+                        }
+                    </div>
+                </section>
+            }
+
+            <section class="pt-0">
+                <div class="container">
+                    <div class="row g-4 justify-content-between g-4 mb-2">
+                        <div class="col-lg-6">
+                            <div class="text-start">
+                                <div class="subtitle">BMWraps'e Hoş Geldiniz</div>
+                                <h2>Profesyonel Hizmetlerimiz</h2>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <p>From deep interior cleaning to long-lasting ceramic coating, Değer Koruma and protect your vehicle with precision, care, and a commitment to perfection.</p>
+                        </div>                                       
+                    </div>
+
+                    <div class="row g-4">
+                        @for (var i = 0; i < extraServices.Count; i++)
+                        {
+                            var service = extraServices[i];
+                            var badge = string.IsNullOrWhiteSpace(service.BadgeLabel) ? (i + 1).ToString("00") : service.BadgeLabel;
+                            var delay = (i * 0.2).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+                            <div class="col-sm-6">
+                                <a class="service-card hover rounded-1 overflow-hidden relative text-light text-center wow fadeInRight d-block" data-wow-delay="@($"{delay}s")" href="@Url.Action("Detail", "Hizmet", new { slug = service.Slug })">
+                                    <img src="@service.ImagePath" class="hover-scale-1-1 w-100" alt="@service.Title">
+                                    <div class="abs w-100 px-4 hover-op-1 z-4 hover-mt-40 abs-centered">
+                                        <span class="btn-main fx-slide"><span>View Details</span></span>
+                                    </div>
+                                    <h3 class="abs fs-32 lh-1 p-4 top-0 start-0 z-2">@badge</h3>
+                                    <div class="abs bg-blur z-2 top-0 w-100 h-100 hover-op-1"></div>
+                                    <div class="sw-overlay op-8"></div>
+                                    <div class="abs z-2 abs-middle mt-2 w-100 text-center hover-op-0">
+                                        <h4 class="mb-3">@service.Title</h4>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    </div>
+
+                </div>
+            </section>
+
+            @if (gallery.Count > 0)
+            {
+            <section class="gallery-strip relative overflow-hidden">
+                <div class="container">
+                    <div class="text-start">
+                        <div class="subtitle wow fadeInUp">BMWraps</div>
+                        <h2 class="wow fadeInUp" data-wow-delay=".2s">Galeri</h2>
+                    </div>
+                </div>
+
+                <div class="owl-custom-nav menu-float relative" data-target="#carousel-6">
+                    <a class="btn-next"></a>
+                    <a class="btn-prev"></a>
+
+                    <div id="carousel-6" class="owl-carousel owl-theme">
+                        @foreach (var item in gallery)
+                        {
+                            var alt = string.IsNullOrWhiteSpace(item.AltText) ? item.Title : item.AltText;
+                            <div class="item">
+                                <div class="relative">
+                                    <div class="overflow-hidden rounded-1">
+                                        @if (string.IsNullOrWhiteSpace(item.LinkUrl))
+                                        {
+                                            <img src="@item.ImagePath" class="w-100" alt="@alt" />
+                                        }
+                                        else
+                                        {
+                                            <a class="gallery-slide-link" href="@item.LinkUrl">
+                                                <img src="@item.ImagePath" class="w-100" alt="@alt" />
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+            }
+
+            <section class="home-stats" aria-label="BMWraps rakamları">
+                <div class="container">
+                    <ul class="home-stats-list">
+                        <li>
+                            <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                            <strong>500+</strong>
+                            <span>Misafir Araç</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-thumbs-up" aria-hidden="true"></i>
+                            <strong>1500+</strong>
+                            <span>Mutlu Müşteri</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-users" aria-hidden="true"></i>
+                            <strong>10+</strong>
+                            <span>Çalışan</span>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-award" aria-hidden="true"></i>
+                            <strong>+15 yıl</strong>
+                            <span>Tecrübe</span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="pt-0">
+                <div class="container">
+                    <div class="row g-4 gx-5 align-items-center">
+                        <div class="col-lg-6 before-after-copy">
+                            <div class="lounge-kicker">
+                                <span>BMWraps</span>
+                                <span class="lounge-kicker-line" aria-hidden="true"></span>
+                                <span>İstanbul</span>
+                            </div>
+                            <h2 class="before-after-title">
+                                <span>BMWraps PPF Kaplama</span>
+                                <span>İstanbul'da Üst Düzey</span>
+                                <span>Boya Koruma</span>
+                            </h2>
+                            <p>BMWraps, Kağıthane'deki atölyesinde İstanbul'daki araçların boyasını şeffaf PPF ile korur. Film, yoldan gelen taş çarpmalarını ve yüzeyde oluşan ince çizikleri boyaya ulaşmadan karşılar, böylece boya olduğu gibi kalır. Aynı atölyede cam filmi de uygulanır.</p>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="twentytwenty-container rounded-1">
+                              <img src="~/theme/images/before-after/1b.webp" alt="" class="img-responsive" >
+                              <img src="~/theme/images/before-after/1a.webp" alt="" class="img-responsive" >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-dark text-light pt-0">
+                <div class="container relative z-1">
+                    <div class="row g-4 justify-content-center">
+                        <div class="col-lg-8 text-center">
+                            <div class="lounge-kicker">
+                                <span>BMWraps</span>
+                                <span class="lounge-kicker-line" aria-hidden="true"></span>
+                                <span>İstanbul</span>
+                            </div>
+                            <h2>Beklentilerin Ötesinde Detay</h2>
+                            <p>Kalite, güven ve müşteri memnuniyeti odaklı hizmet anlayışımızla aracınıza en iyi bakımı sunuyoruz.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-lg-3 col-md-6">
+                            <div class="bg-dark-2 p-40 h-100 rounded-1">
+                                <div class="relative wow fadeInUp">
+                                    <h4>Profesyonel Deneyim</h4>
+                                    <p class="mb-0">Yıllara dayanan tecrübemizle, aracınızı en yüksek standartlarda koruyor ve yeniliyoruz.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="bg-dark-2 p-40 h-100 rounded-1">
+                                <div class="relative wow fadeInUp">
+                                    <h4>Güvenilir Hizmet</h4>
+                                    <p class="mb-0">Her aşamada şeffaflık ve güven prensibiyle hareket ediyor, aracınızı emanetiniz gibi görüyoruz.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="bg-dark-2 p-40 h-100 rounded-1">
+                                <div class="relative wow fadeInUp">
+                                    <h4>Kalite Odaklı Yaklaşım</h4>
+                                    <p class="mb-0">Dünya standartlarında ürünler ve ileri teknoloji yöntemlerle uzun ömürlü çözümler sunuyoruz.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="bg-dark-2 p-40 h-100 rounded-1">
+                                <div class="relative wow fadeInUp">
+                                    <h4>Müşteri Memnuniyeti</h4>
+                                    <p class="mb-0">Her detayı titizlikle ele alıyor, beklentilerinizin üzerinde bir deneyim yaşatmayı hedefliyoruz.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="bg-dark-2 pt-50 relative no-bottom">
+                <div class="container relative z-2">
+                    <div class="row g-4">
+                        <div class="col-lg-8 offset-lg-2 mb-4 text-center">
+                            <div class="subtitle id-color wow fadeInUp mb-3">Our Instagram</div>
+                            <h2 class="wow fadeInUp">@@bmwraps</h2>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+@section Scripts {
+    <script>
+        jQuery(function () {
+            var $el = jQuery("#carousel-6");
+            if (!$el.length) {
+                return;
+            }
+
+            if ($el.data("owl.carousel")) {
+                $el.trigger("destroy.owl.carousel");
+            }
+
+            var count = $el.children(".item").length;
+            var fit = function (preferred) {
+                var available = count || preferred;
+                return Math.max(1, Math.min(preferred, available));
+            };
+
+            $el.owlCarousel({
+                center: false,
+                loop: count > 6,
+                rewind: count > 1 && count <= 6,
+                margin: 12,
+                nav: false,
+                dots: false,
+                responsive: {
+                    0: { items: fit(2) },
+                    768: { items: fit(3) },
+                    1200: { items: fit(5) },
+                    1600: { items: fit(6) }
+                }
+            });
+        });
+    </script>
+}

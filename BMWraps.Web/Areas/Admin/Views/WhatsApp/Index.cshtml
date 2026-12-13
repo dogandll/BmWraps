@@ -1,0 +1,60 @@
+@model BMWraps.Business.DTOs.WhatsAppSettingsDto
+@{
+    ViewData["Title"] = "WhatsApp";
+    var position = Model.Position == "left" ? "left" : "right";
+}
+<h1>WhatsApp</h1>
+<p class="opacity-75 mb-3">
+    Sitedeki yüzen buton WhatsApp Web’i yeni sekmede açar. Telefon boşsa veya buton gizliyse sayfada görünmez.
+</p>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="admin-card">
+    <h3>Buton</h3>
+    <form asp-action="Save" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="col-12">
+            <label class="form-label d-block">Göster / gizle</label>
+            <label>
+                <input asp-for="IsVisible" /> Göster
+            </label>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Phone">Telefon numarası</label>
+            <input asp-for="Phone" class="form-control" inputmode="tel" autocomplete="off" placeholder="05xx veya +90 5xx" />
+            <p class="opacity-75 small mb-0">Kayıtta yalnızca rakamlar tutulur. 05xx, 90 5xx olur.</p>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" asp-for="ButtonText">Buton yazısı</label>
+            <input asp-for="ButtonText" class="form-control" maxlength="80" />
+        </div>
+
+        <div class="col-12">
+            <label class="form-label d-block">Konum</label>
+            <label class="me-3">
+                <input type="radio" name="Position" value="left" @(position == "left" ? "checked" : null) /> Sol alt
+            </label>
+            <label>
+                <input type="radio" name="Position" value="right" @(position == "right" ? "checked" : null) /> Sağ alt
+            </label>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label" asp-for="PrefillMessage">Hazır mesaj</label>
+            <textarea asp-for="PrefillMessage" class="form-control" rows="2" maxlength="300" placeholder="İsteğe bağlı"></textarea>
+            <p class="opacity-75 small mb-0">Boş bırakılabilir. Doluysa sohbet bu metinle açılır.</p>
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn-admin">Kaydet</button>
+        </div>
+    </form>
+</div>

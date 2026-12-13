@@ -1,0 +1,40 @@
+@model IEnumerable<BMWraps.Business.DTOs.NotificationDto>
+@{
+    ViewData["Title"] = "Bildirimler";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Bildirimler</h1>
+    <form asp-action="MarkAllRead" method="post">
+        @Html.AntiForgeryToken()
+        <button class="btn-admin secondary" type="submit">Tümünü Okundu İşaretle</button>
+    </form>
+</div>
+<div class="admin-card">
+    @if (!Model.Any())
+    {
+        <p>Okunmamış bildirim yok.</p>
+    }
+    else
+    {
+        <table class="table-darkish">
+            <thead><tr><th>Başlık</th><th>Mesaj</th><th>Tarih</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var n in Model)
+            {
+                <tr>
+                    <td>@n.Title</td>
+                    <td>@n.Message</td>
+                    <td>@n.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <form asp-action="MarkRead" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@n.Id" />
+                            <button class="btn-admin" type="submit">Okundu</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>

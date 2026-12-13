@@ -1,0 +1,109 @@
+@model IReadOnlyList<BMWraps.Business.DTOs.GalleryItemDto>
+@{
+    ViewData["Title"] = "Galeri";
+}
+<h1>Galeri</h1>
+<p class="opacity-75 mb-3">
+    Ana sayfadaki Latest Gallery şeridini buradan yönetin. Proje ekleyin, sıralayın veya silin. Yayında olmayan görseller ana sayfada görünmez.
+</p>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="admin-card">
+    <h3>Proje ekle</h3>
+    <form asp-action="Add" method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-4">
+            <label class="form-label" for="file">Görsel</label>
+            <input class="form-control" type="file" id="file" name="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" required />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="title">Başlık</label>
+            <input class="form-control" type="text" id="title" name="title" maxlength="200" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="altText">Alt yazı</label>
+            <input class="form-control" type="text" id="altText" name="altText" maxlength="200" />
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" for="linkUrl">Bağlantı</label>
+            <input class="form-control" type="text" id="linkUrl" name="linkUrl" maxlength="500" placeholder="Boş bırakılabilir" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" for="displayOrder">Sıra</label>
+            <input class="form-control" type="number" id="displayOrder" name="displayOrder" min="1" />
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="isActive" name="isActive" value="true" checked />
+                <label class="form-check-label" for="isActive">Yayında</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <button class="btn-admin" type="submit">Ekle</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <table class="table-darkish">
+        <thead>
+            <tr>
+                <th>Sıra</th>
+                <th>Görsel</th>
+                <th>Başlık</th>
+                <th>Bağlantı</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Count == 0)
+        {
+            <tr>
+                <td colspan="6">Henüz proje yok.</td>
+            </tr>
+        }
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.DisplayOrder</td>
+                <td><img src="@item.ImagePath" alt="@item.AltText" class="admin-gallery-thumb" /></td>
+                <td>@(string.IsNullOrWhiteSpace(item.Title) ? item.AltText : item.Title)</td>
+                <td>@(string.IsNullOrWhiteSpace(item.LinkUrl) ? "—" : item.LinkUrl)</td>
+                <td>
+                    @(item.IsActive ? "Yayında" : "Gizli")
+                    <form asp-action="SetActive" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="isActive" value="@(item.IsActive ? "false" : "true")" />
+                        <button class="btn-admin secondary" type="submit">@(item.IsActive ? "Gizle" : "Yayınla")</button>
+                    </form>
+                </td>
+                <td>
+                    <form asp-action="Move" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="direction" value="-1" />
+                        <button class="btn-admin secondary" type="submit">Yukarı</button>
+                    </form>
+                    <form asp-action="Move" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <input type="hidden" name="direction" value="1" />
+                        <button class="btn-admin secondary" type="submit">Aşağı</button>
+                    </form>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Bu proje silinsin mi?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="btn-admin secondary" type="submit">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

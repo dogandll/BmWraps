@@ -1,0 +1,98 @@
+@model BMWraps.Business.DTOs.EmailSettingsDto
+@{
+    ViewData["Title"] = "E-posta Ayarları";
+}
+<h1>E-posta Ayarları</h1>
+<p class="opacity-75 mb-3">
+    SMTP bilgilerini girin. İletişim formundan gelen mesajlar, veritabanına kaydedilir ve ayar açıksa
+    <strong>Bildirim e-postası</strong> adresinize mail olarak iletilir. Yanıtlamak için Reply-To müşteri adresidir.
+</p>
+
+<div class="admin-card">
+    <h3>SMTP</h3>
+    <form asp-action="Save" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="col-12">
+            <label class="me-3">
+                <input type="hidden" name="IsEnabled" value="false" />
+                <input type="checkbox" name="IsEnabled" value="true" @(Model.IsEnabled ? "checked" : null) /> E-posta gönderimini aç
+            </label>
+            <label>
+                <input type="hidden" name="NotifyOnContact" value="false" />
+                <input type="checkbox" name="NotifyOnContact" value="true" @(Model.NotifyOnContact ? "checked" : null) /> İletişim formu mesajlarını mail olarak gönder
+            </label>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="SmtpHost">SMTP sunucu</label>
+            <input asp-for="SmtpHost" class="form-control" placeholder="smtp.gmail.com" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" asp-for="SmtpPort">Port</label>
+            <input asp-for="SmtpPort" class="form-control" type="number" min="1" max="65535" />
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <label class="mb-2">
+                <input type="hidden" name="UseSsl" value="false" />
+                <input type="checkbox" name="UseSsl" value="true" @(Model.UseSsl ? "checked" : null) /> SSL / TLS kullan
+            </label>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Username">Kullanıcı adı</label>
+            <input asp-for="Username" class="form-control" autocomplete="off" placeholder="genelde e-posta adresiniz" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="Password">Şifre / uygulama şifresi</label>
+            <input asp-for="Password" class="form-control" type="password" autocomplete="new-password"
+                   placeholder="@(Model.HasPassword ? "•••••••• (değiştirmek için yeni girin)" : "SMTP şifresi")" />
+            @if (Model.HasPassword)
+            {
+                <small class="opacity-75">Boş bırakırsanız mevcut şifre korunur.</small>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" asp-for="FromEmail">Gönderen e-posta</label>
+            <input asp-for="FromEmail" class="form-control" type="email" />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" asp-for="FromDisplayName">Gönderen adı</label>
+            <input asp-for="FromDisplayName" class="form-control" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" asp-for="NotifyToEmail">Bildirim alıcı e-posta</label>
+            <input asp-for="NotifyToEmail" class="form-control" type="email" placeholder="mesajların size geleceği adres" />
+        </div>
+
+        <div class="col-12">
+            <button type="submit" class="btn-admin">Kaydet</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <h3>Test e-postası</h3>
+    <p class="opacity-75 mb-2">Ayarları kaydettikten sonra test edin. Gmail için “Uygulama şifresi” kullanmanız gerekir.</p>
+    <form asp-action="SendTest" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-6">
+            <label class="form-label">Alıcı (opsiyonel)</label>
+            <input type="email" name="testTo" class="form-control" placeholder="@Model.NotifyToEmail" />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn-admin secondary">Test gönder</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <h3>Örnek SMTP</h3>
+    <ul class="opacity-75 mb-0">
+        <li><strong>Gmail:</strong> smtp.gmail.com · 587 · SSL · Uygulama şifresi</li>
+        <li><strong>Outlook:</strong> smtp.office365.com · 587 · SSL</li>
+        <li><strong>Yandex:</strong> smtp.yandex.com · 465 veya 587 · SSL</li>
+    </ul>
+</div>

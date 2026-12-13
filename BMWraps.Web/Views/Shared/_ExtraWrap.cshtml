@@ -1,0 +1,42 @@
+<div id="extra-wrap" class="text-light">
+    <div id="btn-close">
+        <span></span>
+        <span></span>
+    </div>
+
+    <div id="extra-content">
+        <img src="~/theme/images/logo-bmwraps.jpg" class="brand-mark" alt="B-WRAPS" />
+
+        <div class="spacer-30-line"></div>
+
+        <h5>Hizmetlerimiz</h5>
+        <ul class="ul-check">
+            <li><a asp-controller="Quote" asp-action="Index">PPF Boya Koruma Filmi</a></li>
+            <li><a asp-controller="Quote" asp-action="Index">Bölgesel Kaplama</a></li>
+            <li><a asp-controller="Quote" asp-action="Index">Cam Filmi Uygulaması</a></li>
+            <li><a asp-controller="Quote" asp-action="Index">Online Fiyat Teklifi</a></li>
+        </ul>
+        @await Component.InvokeAsync("ExtraServicesMenu", new { variant = "side" })
+
+        <div class="spacer-30-line"></div>
+
+        <h5>İletişim</h5>
+        <div><i class="icofont-clock-time me-2 op-5"></i>Pazartesi - Cumartesi 09.00 - 19.00</div>
+        <div><i class="icofont-location-pin me-2 op-5"></i>İstanbul, Türkiye</div>
+        <div><i class="icofont-envelope me-2 op-5"></i>info@@bmwraps.com</div>
+
+        <div class="spacer-30-line"></div>
+
+        <h5>Hakkımızda</h5>
+        <p>
+            BMWraps, aracınızın boyasını ve değerini korumak için profesyonel PPF ve cam filmi çözümleri sunar.
+        </p>
+
+        <div class="social-icons">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,32 @@
+@model IReadOnlyList<BMWraps.Business.DTOs.FaqItemDto>
+@{
+    ViewData["Title"] = "SSS";
+}
+
+<div class="no-bottom no-top" id="content">
+    <div id="top"></div>
+    <partial name="_PageHeader" />
+
+    <section>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 offset-lg-2">
+                    <div class="accordion-section">
+                        @if (Model.Count == 0)
+                        {
+                            <p>Henüz soru eklenmedi.</p>
+                        }
+                        @foreach (var item in Model)
+                        {
+                            var tabId = $"faq-{item.Id}";
+                            <div class="accordion-section-title" data-tab="#@tabId">@item.Question</div>
+                            <div class="accordion-section-content" id="@tabId">
+                                <p>@item.Answer</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

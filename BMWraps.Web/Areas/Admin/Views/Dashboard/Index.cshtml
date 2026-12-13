@@ -1,0 +1,44 @@
+@using BMWraps.Business.DTOs
+@{
+    ViewData["Title"] = "Dashboard";
+    var latest = ViewBag.LatestQuotes as IEnumerable<QuoteListItemDto> ?? Enumerable.Empty<QuoteListItemDto>();
+}
+
+<h1 class="mb-4">Dashboard</h1>
+<div class="stat-grid">
+    <div class="stat"><span>Toplam Teklif</span><strong>@ViewBag.QuoteCount</strong></div>
+    <div class="stat"><span>Yeni Teklif</span><strong>@ViewBag.NewQuoteCount</strong></div>
+    <div class="stat"><span>Rezerve Slot</span><strong>@ViewBag.AppointmentCount</strong></div>
+    <div class="stat"><span>Kapalı Slot</span><strong>@ViewBag.BlockedSlotCount</strong></div>
+    <div class="stat"><span>Okunmamış Mesaj</span><strong>@ViewBag.UnreadContactCount</strong></div>
+    <div class="stat"><span>Bildirim</span><strong>@ViewBag.UnreadNotifications</strong></div>
+</div>
+
+<div class="admin-card">
+    <h3>Son Teklifler</h3>
+    <table class="table-darkish">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Müşteri</th>
+                <th>Araç</th>
+                <th>Tutar</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var q in latest)
+        {
+            <tr>
+                <td>@q.QuoteNumber</td>
+                <td>@q.CustomerName</td>
+                <td>@q.VehicleTypeName</td>
+                <td>@q.Total.ToString("N0") TL</td>
+                <td>@q.Status</td>
+                <td><a class="btn-admin" asp-action="Details" asp-controller="Quotes" asp-route-id="@q.Id">Detay</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,246 @@
+@using BMWraps.Business.DTOs
+@{
+    ViewData["Title"] = "Fiyat Yönetimi";
+    var packages = ViewBag.Packages as IEnumerable<PpfPackageDto> ?? Enumerable.Empty<PpfPackageDto>();
+    var films = ViewBag.WindowFilms as IEnumerable<WindowFilmOptionDto> ?? Enumerable.Empty<WindowFilmOptionDto>();
+    var vehicleTypes = ViewBag.VehicleTypes as IEnumerable<VehicleTypeDto> ?? Enumerable.Empty<VehicleTypeDto>();
+    var areaPrices = ViewBag.AreaPrices as IEnumerable<AreaPriceDto> ?? Enumerable.Empty<AreaPriceDto>();
+    int? selectedVt = ViewBag.SelectedVehicleTypeId as int?;
+}
+<h1>Fiyat Yönetimi</h1>
+<p class="opacity-75 mb-3">
+    Buradaki fiyatlar <strong>yeni tekliflerde</strong> kullanılır.
+    Daha önce oluşturulmuş tekliflerin tutarları değişmez; onları teklif detayından ayrı düzenleyebilirsiniz.
+</p>
+
+<div class="admin-card">
+    <h3>PPF Paketleri</h3>
+    <p class="opacity-75 mb-3">Paket ekleyebilir, düzenleyebilir veya silebilirsiniz. Silinen paketler soft-delete ile gizlenir.</p>
+
+    @foreach (var p in packages)
+    {
+        <form asp-action="UpdatePackage" method="post" class="mb-3" style="border-bottom:1px solid #243044;padding-bottom:1rem;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@p.Id" />
+            <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Ad</label>
+                    <input type="text" name="Name" value="@p.Name" class="form-control" maxlength="150" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Marka</label>
+                    <input type="text" name="Brand" value="@p.Brand" class="form-control" maxlength="100" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Garanti</label>
+                    <input type="text" name="WarrantyText" value="@p.WarrantyText" class="form-control" maxlength="200" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Fiyat (TL)</label>
+                    <input type="number" step="1" min="0" name="BasePrice" value="@((int)p.BasePrice)" class="form-control" required />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label mb-1">Sıra</label>
+                    <input type="number" name="DisplayOrder" value="@p.DisplayOrder" class="form-control" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label mb-1">Aktif</label>
+                    <div class="form-check mt-2">
+                        <input type="hidden" name="IsActive" value="false" />
+                        <input type="checkbox" name="IsActive" value="true" class="form-check-input" @(p.IsActive ? "checked" : null) />
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label mb-1">Açıklama</label>
+                    <input type="text" name="Description" value="@p.Description" class="form-control" maxlength="1000" />
+                </div>
+                <div class="col-md-12 d-flex gap-2 mt-2">
+                    <button class="btn-admin" type="submit">Kaydet</button>
+                </div>
+            </div>
+        </form>
+        <form asp-action="DeletePackage" method="post" class="mb-3" onsubmit="return confirm('Bu PPF paketini silmek istediğinize emin misiniz?');" style="margin-top:-.75rem;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@p.Id" />
+            <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+            <button class="btn-admin" type="submit" style="background:#c0392b">Sil</button>
+        </form>
+    }
+
+    <h4 class="mt-4 mb-2">Yeni PPF Paketi Ekle</h4>
+    <form asp-action="CreatePackage" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label mb-1">Ad</label>
+                <input type="text" name="Name" class="form-control" maxlength="150" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Marka</label>
+                <input type="text" name="Brand" class="form-control" maxlength="100" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Garanti</label>
+                <input type="text" name="WarrantyText" class="form-control" maxlength="200" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Fiyat (TL)</label>
+                <input type="number" step="1" min="0" name="BasePrice" value="0" class="form-control" required />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label mb-1">Sıra</label>
+                <input type="number" name="DisplayOrder" value="0" class="form-control" />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label mb-1">Aktif</label>
+                <div class="form-check mt-2">
+                    <input type="hidden" name="IsActive" value="false" />
+                    <input type="checkbox" name="IsActive" value="true" class="form-check-input" checked />
+                </div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label mb-1">Açıklama</label>
+                <input type="text" name="Description" class="form-control" maxlength="1000" />
+            </div>
+            <div class="col-md-12 mt-2">
+                <button class="btn-admin" type="submit">Paket Ekle</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <h3>Cam Filmi Seçenekleri</h3>
+    <p class="opacity-75 mb-3">Cam filmi ekleyebilir, düzenleyebilir veya silebilirsiniz. Silinen kayıtlar soft-delete ile gizlenir.</p>
+
+    @foreach (var f in films)
+    {
+        <form asp-action="UpdateWindowFilm" method="post" class="mb-3" style="border-bottom:1px solid #243044;padding-bottom:1rem;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@f.Id" />
+            <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label mb-1">Ad</label>
+                    <input type="text" name="Name" value="@f.Name" class="form-control" maxlength="150" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Marka</label>
+                    <input type="text" name="Brand" value="@f.Brand" class="form-control" maxlength="100" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label mb-1">Fiyat (TL)</label>
+                    <input type="number" step="1" min="0" name="Price" value="@((int)f.Price)" class="form-control" required />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label mb-1">Sıra</label>
+                    <input type="number" name="DisplayOrder" value="@f.DisplayOrder" class="form-control" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label mb-1">Aktif</label>
+                    <div class="form-check mt-2">
+                        <input type="hidden" name="IsActive" value="false" />
+                        <input type="checkbox" name="IsActive" value="true" class="form-check-input" @(f.IsActive ? "checked" : null) />
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label mb-1">Açıklama</label>
+                    <input type="text" name="Description" value="@f.Description" class="form-control" maxlength="1000" />
+                </div>
+                <div class="col-md-12 d-flex gap-2 mt-2">
+                    <button class="btn-admin" type="submit">Kaydet</button>
+                </div>
+            </div>
+        </form>
+        <form asp-action="DeleteWindowFilm" method="post" class="mb-3" onsubmit="return confirm('Bu cam filmi seçeneğini silmek istediğinize emin misiniz?');" style="margin-top:-.75rem;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@f.Id" />
+            <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+            <button class="btn-admin" type="submit" style="background:#c0392b">Sil</button>
+        </form>
+    }
+
+    <h4 class="mt-4 mb-2">Yeni Cam Filmi Ekle</h4>
+    <form asp-action="CreateWindowFilm" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label mb-1">Ad</label>
+                <input type="text" name="Name" class="form-control" maxlength="150" required />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Marka</label>
+                <input type="text" name="Brand" class="form-control" maxlength="100" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label mb-1">Fiyat (TL)</label>
+                <input type="number" step="1" min="0" name="Price" value="0" class="form-control" required />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label mb-1">Sıra</label>
+                <input type="number" name="DisplayOrder" value="0" class="form-control" />
+            </div>
+            <div class="col-md-1">
+                <label class="form-label mb-1">Aktif</label>
+                <div class="form-check mt-2">
+                    <input type="hidden" name="IsActive" value="false" />
+                    <input type="checkbox" name="IsActive" value="true" class="form-check-input" checked />
+                </div>
+            </div>
+            <div class="col-md-12">
+                <label class="form-label mb-1">Açıklama</label>
+                <input type="text" name="Description" class="form-control" maxlength="1000" />
+            </div>
+            <div class="col-md-12 mt-2">
+                <button class="btn-admin" type="submit">Cam Filmi Ekle</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h3 class="mb-0">Kaplama Alanı Fiyatları (Araç Tipine Göre)</h3>
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <label class="mb-0">Araç tipi:</label>
+            <select name="vehicleTypeId" class="form-select" style="max-width:200px" onchange="this.form.submit()">
+                <option value="">Tümü</option>
+                @foreach (var vt in vehicleTypes)
+                {
+                    if (selectedVt == vt.Id)
+                    {
+                        <option value="@vt.Id" selected>@vt.Name</option>
+                    }
+                    else
+                    {
+                        <option value="@vt.Id">@vt.Name</option>
+                    }
+                }
+            </select>
+        </form>
+    </div>
+    <table class="table-darkish">
+        <thead><tr><th>Araç</th><th>Kaplama Alanı</th><th>Fiyat (TL)</th></tr></thead>
+        <tbody>
+        @foreach (var a in areaPrices)
+        {
+            <tr>
+                <td>@a.VehicleTypeName</td>
+                <td>@a.CoatingAreaName</td>
+                <td>
+                    <form asp-action="UpdateArea" method="post" class="d-flex gap-2 align-items-center">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <input type="hidden" name="vehicleTypeId" value="@selectedVt" />
+                        <input type="number" step="1" min="0" name="price" value="@((int)a.Price)" class="form-control" style="max-width:140px" />
+                        <button class="btn-admin" type="submit">Kaydet</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
